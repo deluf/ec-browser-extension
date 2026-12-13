@@ -84,6 +84,7 @@
       root: ".round__app, main.analyse, .analyse__app",
       result: ".round__app .result, main.analyse .result, .analyse__app .result, .game__meta .result",
       controls: [
+        ".round__app .rcontrols .follow-up",
         ".round__app .rcontrols",
         ".analyse__underboard .analyse__panel",
         ".analyse__underboard",
@@ -202,7 +203,9 @@
     for (const selector of config.controls) {
       const element = firstVisible(document, selector);
       if (element) {
-        targets.push({ element, kind: site === "chess" ? "sidebar" : "lichess", insert: "append" });
+        const kind =
+          site === "chess" ? "sidebar" : element.matches(".follow-up") ? "lichess-follow-up" : "lichess";
+        targets.push({ element, kind, insert: "append" });
         break;
       }
     }
