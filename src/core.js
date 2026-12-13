@@ -67,14 +67,11 @@
     chess: {
       root: "#board-layout-main, .board-layout-main, .analysis-layout-main, #board-layout-sidebar, .board-layout-sidebar",
       complete:
-        ".game-over-modal-content, .game-over-modal, [data-cy='game-over-modal'], .game-over-component, .game-over-header-component",
+        ".board-modal-component .game-over-modal-shell-content, .game-over-modal-shell-container, .game-over-modal-content, .game-over-modal, [data-cy='game-over-modal'], .game-over-component, .game-over-header-component",
       result:
         ".game-controls-component .game-result, .game-controls-component .result-component, #live-game-tab-scroll-container .result-row .game-result",
+      modal: ".board-modal-component .game-over-modal-shell-buttons",
       controls: [
-        ".game-over-modal-content",
-        "[data-cy='game-over-modal']",
-        ".game-over-modal",
-        ".game-over-component",
         ".game-review-buttons-component",
         ".review-buttons-component",
         ".analysis-controls-component",
@@ -178,12 +175,20 @@
         : completedLichessGameUrl(document, page);
     if (!gameUrl) return null;
 
-    let target = null;
-    for (const selector of config.controls) {
-      target = firstVisible(document, selector);
-      if (target) break;
+    const targets = [];
+    if (config.modal) {
+      for (const element of document.querySelectorAll(config.modal)) {
+        if (visible(element)) targets.push({ element, kind: "modal", insert: "afterFirstChild" });
+      }
     }
-    return target ? { site, gameUrl, target } : null;
+    for (const selector of config.controls) {
+      const element = firstVisible(document, selector);
+      if (element) {
+        targets.push({ element, kind: site === "chess" ? "sidebar" : "lichess", insert: "append" });
+        break;
+      }
+    }
+    return targets.length ? { site, gameUrl, targets } : null;
   }
 
   globalThis.EnCroissantExtension = Object.freeze({ canonicalGameUrl, deepLink, getContext });
